@@ -46,6 +46,8 @@ htmlcov/
 coverage.xml
 .hypothesis/
 .langfuse/
+.claude/
+CLAUDE.md
 
 .vscode/
 !.vscode/settings.json
