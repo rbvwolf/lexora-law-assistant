@@ -1,14 +1,12 @@
-const LexoraLogo = ({ className = "h-12", light = false }) => (
-  <svg viewBox="0 0 240 70" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    <text x="0" y="50" fontFamily="Georgia, serif" fontSize="54" fill={light ? "#ffffff" : "#1a2542"} letterSpacing="-1">le</text>
-    <g transform="translate(52, 10)">
-      <line x1="38" y1="0" x2="2" y2="46" stroke="#c4a77d" strokeWidth="2.5" strokeLinecap="round" />
-      <line x1="4" y1="2" x2="36" y2="44" stroke={light ? "#ffffff" : "#1a2542"} strokeWidth="8" strokeLinecap="round" />
-      <g transform="translate(10, 26)"><path d="M-6 8 Q0 12 6 8 L0 14 Z" fill="#c4a77d" /><line x1="-6" y1="8" x2="0" y2="0" stroke="#c4a77d" strokeWidth="1" /><line x1="6" y1="8" x2="0" y2="0" stroke="#c4a77d" strokeWidth="1" /><circle cx="0" cy="0" r="1.5" fill="#c4a77d" /></g>
-      <g transform="translate(30, 26)"><path d="M-6 8 Q0 12 6 8 L0 14 Z" fill="#c4a77d" /><line x1="-6" y1="8" x2="0" y2="0" stroke="#c4a77d" strokeWidth="1" /><line x1="6" y1="8" x2="0" y2="0" stroke="#c4a77d" strokeWidth="1" /><circle cx="0" cy="0" r="1.5" fill="#c4a77d" /></g>
-    </g>
-    <text x="96" y="50" fontFamily="Georgia, serif" fontSize="54" fill={light ? "#ffffff" : "#1a2542"} letterSpacing="-1">ora</text>
-  </svg>
-);
+import logoFull from '../../assets/lexora-logo.png';
+import logoWordmark from '../../assets/lexora-wordmark.png';
+import logoLight from '../../assets/lexora-logo-light.png';
+
+// light: koyu (navy) zeminler için beyaz versiyon
+// tagline: "YAPAY ZEKA DESTEKLİ HUKUK ASİSTANI" yazılı tam logo (büyük alanlarda kullan)
+const LexoraLogo = ({ className = 'h-12', light = false, tagline = false }) => {
+  const src = light ? logoLight : tagline ? logoFull : logoWordmark;
+  return <img src={src} alt="Lexora" className={`${className} w-auto object-contain`} draggable={false} />;
+};
 
 export default LexoraLogo;
