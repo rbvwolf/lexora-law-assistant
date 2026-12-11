@@ -321,8 +321,8 @@ Developed by:
 
 - **Aysima ÇEVİK** -231501028
 - **Enes TEKİŞ** - 221501002
-- **Mustafa GÖKTAŞ**
-- **Eren Oğan**
-- **Yiğit Mert YILMAZ**
+- **Mustafa GÖKTAŞ** - 221501004
+- **Eren OĞAN** - 221501025
+- **Yiğit Mert YILMAZ** - 231501004
 
 For architecture rules, API contracts, and coding standards, see [AGENTS.md](AGENTS.md).
