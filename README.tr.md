@@ -320,7 +320,7 @@ Render, Railway ve Vercel dağıtım adımları için [docs/deploy.md](docs/depl
 Geliştirme ekibi:
 
 - **Aysima ÇEVİK**
-- **Enes TEKİŞ**
+- **Enes TEKİŞ** - 221501002
 - **Mustafa GÖKTAŞ**
 - **Eren Oğan**
 - **Yiğit Mert YILMAZ**
