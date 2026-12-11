@@ -319,7 +319,7 @@ See [docs/deploy.md](docs/deploy.md) for step-by-step Render, Railway, and Verce
 
 Developed by:
 
-- **Aysima ÇEVİK**
+- **Aysima ÇEVİK** -231501028
 - **Enes TEKİŞ** - 221501002
 - **Mustafa GÖKTAŞ**
 - **Eren Oğan**
