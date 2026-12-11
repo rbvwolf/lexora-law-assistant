@@ -96,6 +96,7 @@ lexora-law-assistant/
 │   └── templates/             # Generated .docx Jinja2 templates
 ├── docs/
 │   ├── assets/                # Architecture diagrams and UI screenshots
+│   ├── FE401_Lexora_Progress_Report.docx  # Final project progress report
 │   └── deploy.md              # Step-by-step Render, Railway, and Vercel deployment guide
 ├── frontend/
 │   ├── src/
@@ -319,7 +320,7 @@ See [docs/deploy.md](docs/deploy.md) for step-by-step Render, Railway, and Verce
 
 Developed by:
 
-- **Aysima ÇEVİK** -231501028
+- **Aysima ÇEVİK** - 231501028
 - **Enes TEKİŞ** - 221501002
 - **Mustafa GÖKTAŞ** - 221501004
 - **Eren OĞAN** - 221501025
