@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import chromadb
-from sentence_transformers import SentenceTransformer
 
 # Ensure backend root is in sys.path
 backend_root = Path(__file__).resolve().parent.parent
@@ -20,6 +19,7 @@ if str(backend_root) not in sys.path:
     sys.path.insert(0, str(backend_root))
 
 from app.core.config import format_passage, settings
+from app.services.embeddings import create_embedder
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -84,8 +84,8 @@ def ingest_laws(
         metadata={"hnsw:space": "cosine"},
     )
 
-    logger.info(f"Loading embedding model: {model_name}")
-    model = SentenceTransformer(model_name)
+    logger.info(f"Loading embedding model: {model_name} (backend: {settings.EMBEDDING_BACKEND})")
+    model = create_embedder(model_name)
 
     all_ids: List[str] = []
     all_documents: List[str] = []
@@ -153,12 +153,7 @@ def ingest_laws(
         return 0
 
     logger.info(f"Computing embeddings for {len(all_passages)} statutory articles...")
-    embeddings = model.encode(
-        all_passages,
-        normalize_embeddings=True,
-        show_progress_bar=True,
-        batch_size=32,
-    ).tolist()
+    embeddings = model.encode(all_passages)
 
     logger.info(f"Upserting {len(all_ids)} articles into collection '{collection_name}'...")
     collection.upsert(

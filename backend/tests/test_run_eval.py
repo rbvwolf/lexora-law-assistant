@@ -425,14 +425,14 @@ def test_ingest_laws_skips_orphan_pruning_when_expected_file_is_missing(tmp_path
             return 1
 
     class FakeModel:
-        def encode(self, *args, **kwargs):
-            return SimpleNamespace(tolist=lambda: [[0.1]])
+        def encode(self, texts):
+            return [[0.1] for _ in texts]
 
     collection = FakeCollection()
     client = SimpleNamespace(get_or_create_collection=lambda **kwargs: collection)
     with (
         patch.object(ingest_laws_script.chromadb, "PersistentClient", return_value=client),
-        patch.object(ingest_laws_script, "SentenceTransformer", return_value=FakeModel()),
+        patch.object(ingest_laws_script, "create_embedder", return_value=FakeModel()),
         patch.object(ingest_laws_script, "format_passage", side_effect=lambda text, **kwargs: text),
     ):
         total = ingest_laws_script.ingest_laws(

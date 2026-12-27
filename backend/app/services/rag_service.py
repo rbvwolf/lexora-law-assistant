@@ -9,11 +9,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import chromadb
-from sentence_transformers import SentenceTransformer
 
 from app.core.config import format_query, settings
 from app.core.thesaurus import legal_thesaurus
 from app.schemas.chat import Citation
+from app.services.embeddings import Embedder, create_embedder
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +35,7 @@ class RAGService:
 
         self._client: Optional[chromadb.PersistentClient] = None
         self._collection: Optional[Any] = None
-        self._model: Optional[SentenceTransformer] = None
+        self._model: Optional[Embedder] = None
 
     @classmethod
     def get_instance(cls) -> "RAGService":
@@ -71,11 +71,11 @@ class RAGService:
             )
         return self._collection
 
-    def _get_model(self) -> SentenceTransformer:
-        """Lazy load and cache SentenceTransformer embedding model."""
+    def _get_model(self) -> Embedder:
+        """Lazy load and cache the embedding backend (settings.EMBEDDING_BACKEND)."""
         if self._model is None:
             logger.info(f"Loading embedding model for RAG retrieval: {self.model_name}")
-            self._model = SentenceTransformer(self.model_name)
+            self._model = create_embedder(self.model_name)
         return self._model
 
     def retrieve_articles(
@@ -114,7 +114,7 @@ class RAGService:
         # multilingual-e5 requires 'query: ' prefix; mpnet uses raw query
         formatted_q = format_query(expanded_q.strip(), model_name=self.model_name)
         model = self._get_model()
-        query_embedding = model.encode([formatted_q], normalize_embeddings=True).tolist()
+        query_embedding = model.encode([formatted_q])
 
         where_clause: Optional[Dict[str, Any]] = None
         if domain_filter and isinstance(domain_filter, str) and domain_filter.strip():

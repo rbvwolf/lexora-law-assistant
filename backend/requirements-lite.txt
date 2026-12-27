@@ -1,0 +1,17 @@
+# Runtime dependencies of the light image (backend/Dockerfile.lite): no torch, no
+# sentence-transformers. Embeddings run through onnxruntime (EMBEDDING_BACKEND=onnx).
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+groq
+chromadb
+onnxruntime
+sentencepiece
+numpy
+docxtpl
+python-docx
+fpdf2
+jinja2
+langfuse
+httpx

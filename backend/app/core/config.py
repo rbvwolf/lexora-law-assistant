@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List, Literal, Optional
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -49,6 +49,14 @@ class Settings(BaseSettings):
     EMBEDDING_MODEL_NAME: str = Field(
         default="intfloat/multilingual-e5-base",
         description="Embedding model name used for law articles and RAG retrieval",
+    )
+    EMBEDDING_BACKEND: Literal["sentence-transformers", "onnx"] = Field(
+        default="sentence-transformers",
+        description="sentence-transformers (torch) or onnx (torch-free export for 512 MB hosts, see services/embeddings.py)",
+    )
+    EMBEDDING_ONNX_DIR: str = Field(
+        default="../models/e5-base-onnx",
+        description="Directory written by tools/export_onnx_embedder.py (used when EMBEDDING_BACKEND=onnx)",
     )
 
     # Document templates (.docx files named <template_id>.docx)

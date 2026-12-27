@@ -17,3 +17,5 @@ pytest
 pytest-asyncio
 httpx
 pypdf
+sentencepiece
+onnx
