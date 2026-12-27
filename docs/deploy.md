@@ -25,8 +25,18 @@ Kanun verisi (`data/laws`) değiştiğinde imajı yeniden build etmek yeterlidir
 
 **Boyut ve bellek (26 Kasım, yerel ölçüm):** İmaj yaklaşık 5 GB (1.9 GB Python paketleri, 1.1 GB embedding modeli). Konteyner açılışta 437 MB, ilk sohbet isteğinden sonra 817 MB RAM kullanıyor. Bu yüzden en az **1 GB, tercihen 2 GB RAM** gerekir:
 
-- Render free ve starter planları (512 MB) yetmez, konteyner bellek yetersizliğinden kapanır. [render.yaml](../render.yaml) `standard` (2 GB) planını seçer.
+- Render free ve starter planları (512 MB) bu imaja yetmez; bunun için aşağıdaki hafif imaj var.
 - Railway'de servis ayarındaki bellek sınırı 1 GB'ın üzerinde olmalı.
+
+### Hafif imaj (512 MB, ücretsiz planlar)
+
+[backend/Dockerfile.lite](../backend/Dockerfile.lite) aynı embedding modelini torch olmadan çalıştırır. Model build aşamasında ONNX'e aktarılır ve orijinaliyle karşılaştırılarak doğrulanır; çalışma imajında torch yoktur (`EMBEDDING_BACKEND=onnx`).
+
+```bash
+docker build -f backend/Dockerfile.lite -t lexora-backend-lite .
+```
+
+27 Aralık ölçümü (512 MB, 0.1 CPU sınırlı konteyner): program belleği en fazla 166 MB, imaj 1.9 GB. Arama sonuçları orijinalle aynı: 30 senaryonun hepsinde ilk 5 madde birebir aynı, hit@5 %100, MRR 0.748. İlk soru modeli yüklediği için ~24 sn, sonrakiler 3–4 sn sürer. Ayrıntılar: [reports/LIGHTWEIGHT_EMBEDDINGS.md](../reports/LIGHTWEIGHT_EMBEDDINGS.md). [render.yaml](../render.yaml) bu imajı ve `free` planı kullanır.
 
 ### Render
 

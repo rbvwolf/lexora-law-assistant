@@ -1,0 +1,49 @@
+# Light image for hosts with 512 MB of RAM (e.g. Render's free plan). Same embedding model and
+# retrieval results as backend/Dockerfile, but no torch at runtime: the model is exported to ONNX
+# in the build stage (tools/export_onnx_embedder.py, verified against the original) and the law
+# index is built with it. See reports/LIGHTWEIGHT_EMBEDDINGS.md.
+#
+# Build from the repository root:  docker build -f backend/Dockerfile.lite -t lexora-backend-lite .
+
+# ---------------------------------------------------------------- build stage (has torch)
+FROM python:3.11-slim AS builder
+ENV PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1 HF_HOME=/build/hf
+WORKDIR /build/backend
+COPY backend/requirements-lite.txt .
+RUN pip install --index-url https://download.pytorch.org/whl/cpu torch \
+    && pip install -r requirements-lite.txt transformers sentence-transformers onnx
+COPY backend/app app
+COPY backend/scripts scripts
+COPY backend/tools tools
+COPY data/laws /build/data/laws
+COPY data/eval /build/data/eval
+RUN python -m tools.export_onnx_embedder --out /build/model \
+    && EMBEDDING_BACKEND=onnx EMBEDDING_ONNX_DIR=/build/model \
+       python scripts/ingest_laws.py --data-dir /build/data/laws --persist-dir /build/chroma_db --reset
+
+# ---------------------------------------------------------------- runtime stage (no torch)
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    MALLOC_ARENA_MAX=2 \
+    OMP_NUM_THREADS=1
+RUN useradd --create-home --uid 1000 lexora
+WORKDIR /app
+COPY backend/requirements-lite.txt .
+RUN pip install -r requirements-lite.txt
+COPY backend/app /app/app
+COPY data/templates /app/data/templates
+COPY data/fonts /app/data/fonts
+COPY --from=builder --chown=lexora:lexora /build/model /app/model
+COPY --from=builder --chown=lexora:lexora /build/chroma_db /app/chroma_db
+RUN mkdir -p /app/storage/temp && chown lexora:lexora /app /app/storage /app/storage/temp
+
+ENV TEMPLATES_DIR=/app/data/templates \
+    FONTS_DIR=/app/data/fonts \
+    CHROMA_PERSIST_DIR=/app/chroma_db \
+    EMBEDDING_BACKEND=onnx \
+    EMBEDDING_ONNX_DIR=/app/model
+USER lexora
+EXPOSE 8000
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

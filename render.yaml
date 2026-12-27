@@ -5,10 +5,12 @@ services:
   - type: web
     name: lexora-backend
     runtime: docker
-    dockerfilePath: ./backend/Dockerfile
+    # Light image (no torch at runtime): fits the free plan's 512 MB. Measured under 512 MB / 0.1 CPU:
+    # peak 166 MB anonymous memory, same retrieval results. See reports/LIGHTWEIGHT_EMBEDDINGS.md.
+    # The full image (./backend/Dockerfile) needs ~1 GB and a paid plan.
+    dockerfilePath: ./backend/Dockerfile.lite
     dockerContext: .
-    # Measured: 437 MB idle, 817 MB after the first chat request. Free/starter (512 MB) run out of memory.
-    plan: standard
+    plan: free
     region: frankfurt
     healthCheckPath: /api/v1/health
     autoDeploy: false

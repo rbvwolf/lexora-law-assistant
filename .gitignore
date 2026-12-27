@@ -60,3 +60,6 @@ CLAUDE.md
 *~
 .DS_Store
 Thumbs.db
+
+# Exported embedding models (tools/export_onnx_embedder.py)
+models/
